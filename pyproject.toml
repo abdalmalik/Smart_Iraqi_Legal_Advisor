@@ -1,0 +1,59 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "iraqi-law-rag-assistant"
+version = "0.1.0"
+description = "An AI-powered Iraqi legal advisor platform designed to deliver accurate, context-aware legal assistance based on Iraqi law."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [
+  { name = "Abdalmalik Hussein" }
+]
+dependencies = [
+  "pydantic>=2.8,<3",
+  "fastapi>=0.115,<1",
+  "uvicorn[standard]>=0.30,<1",
+  "python-multipart>=0.0.9,<1",
+]
+
+[project.optional-dependencies]
+rag = [
+  "numpy>=1.26,<3",
+  "haystack-ai>=2.27.0,<3",
+  "llama-index>=0.14.20,<0.15",
+  "faiss-cpu>=1.8.0,<2",
+]
+dev = [
+  "pytest>=8.2,<9",
+  "httpx>=0.27,<1",
+  "ruff>=0.6,<1",
+  "mypy>=1.10,<2",
+]
+
+[project.scripts]
+iraqi-law-rag-seed = "iraqi_law_rag.cli:seed_demo"
+iraqi-law-rag-reindex = "iraqi_law_rag.cli:reindex"
+
+[project.urls]
+Repository = "https://github.com/abdalmalik/Smart_Iraqi_Legal_Advisor"
+Documentation = "https://github.com/abdalmalik/Smart_Iraqi_Legal_Advisor/tree/main/docs"
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "N", "SIM"]

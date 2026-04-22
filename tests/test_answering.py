@@ -139,5 +139,55 @@ class AnsweringTests(unittest.TestCase):
         self.assertIn("الجواب الأقرب قانوناً", answer.direct_answer)
 
 
+    def test_generator_prefers_explicit_law_title_match_over_unrelated_official_hit(self) -> None:
+        normalizer = ArabicLegalNormalizer()
+        loader = JsonlLegalDocumentLoader(normalizer)
+        labor_doc = loader.from_payload(
+            {
+                "source_id": "labor-demo",
+                "title": "قانون العمل العراقي رقم 37 لسنة 2015",
+                "category": "statute",
+                "issuing_authority": "مجلس النواب العراقي",
+                "trust_level": "trusted-secondary",
+                "text": "المادة (1): ينظم هذا القانون علاقات العمل وشروط الاستخدام وحماية الحقوق العمالية.",
+            }
+        )
+        official_doc = loader.from_payload(
+            {
+                "source_id": "penal-demo",
+                "title": "قانون العقوبات رقم 111 لسنة 1969",
+                "category": "statute",
+                "issuing_authority": "جمهورية العراق",
+                "trust_level": "official",
+                "text": "المادة (97): يبين هذا النص حكماً جزائياً لا يتعلق بقانون العمل.",
+            }
+        )
+        labor_chunk = LegalArticleChunker(normalizer).chunk_document(labor_doc)[0]
+        official_chunk = LegalArticleChunker(normalizer).chunk_document(official_doc)[0]
+
+        answer = self.generator.generate(
+            "ما الذي ينظمه قانون العمل العراقي رقم 37 لسنة 2015؟",
+            ParsedLegalQuery(
+                original_text="ما الذي ينظمه قانون العمل العراقي رقم 37 لسنة 2015؟",
+                normalized_text="ما الذي ينظمه قانون العمل العراقي رقم 37 لسنة 2015",
+                tokens=["قانون", "العمل", "العراقي", "37", "2015"],
+                detected_article_number=None,
+                explicit_title="قانون العمل العراقي",
+                filters=RetrievalFilters(),
+                detected_law_family="labor",
+                question_type="general",
+                focus_terms=["قانون العمل", "العمل", "37", "2015"],
+            ),
+            [
+                RetrievalHit(chunk=labor_chunk, score=0.88, strategy="exact"),
+                RetrievalHit(chunk=official_chunk, score=0.81, strategy="lexical"),
+            ],
+        )
+
+        self.assertTrue(answer.evidences)
+        self.assertIn("قانون العمل العراقي", answer.evidences[0].citation_label)
+        self.assertIn("قانون العمل العراقي", answer.direct_answer)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -6,6 +6,7 @@ from pathlib import Path
 
 from iraqi_law_rag.bootstrap import create_container
 from iraqi_law_rag.config import AppSettings
+from iraqi_law_rag.interfaces.api.app import _build_document_asset_url, _resolve_document_asset_path
 
 
 class PlatformFeatureTests(unittest.TestCase):
@@ -84,6 +85,36 @@ class PlatformFeatureTests(unittest.TestCase):
         self.assertEqual(len(messages), 2)
         self.assertEqual(messages[1].confidence_label, "مرتفع")
         self.assertEqual(messages[1].citations[0]["citation_label"], "دستور جمهورية العراق - المادة 14")
+
+
+    def test_document_asset_helpers_return_internal_asset_url(self) -> None:
+        container = self._build_container()
+        asset_relative_path = Path("storage") / "test-platform-assets" / f"{uuid.uuid4()}.pdf"
+        asset_path = container.settings.project_root / asset_relative_path
+        asset_path.parent.mkdir(parents=True, exist_ok=True)
+        asset_path.write_bytes(b"%PDF-1.4 sample")
+
+        document = container.loader.from_payload(
+            {
+                "document_id": "asset-doc:current",
+                "source_id": "asset-doc",
+                "title": "وثيقة قانونية أصلية",
+                "category": "statute",
+                "issuing_authority": "اختبار",
+                "text": "المادة 1: نص قانوني. المادة 2: نص قانوني اخر.",
+                "metadata": {
+                    "asset_relative_path": asset_relative_path.as_posix(),
+                    "asset_name": asset_path.name,
+                },
+            }
+        )
+
+        resolved_path = _resolve_document_asset_path(document, container.settings.project_root)
+        self.assertEqual(resolved_path, asset_path.resolve())
+        self.assertEqual(
+            _build_document_asset_url(document, container.settings.project_root),
+            f"/api/v1/documents/{document.document_id}/asset",
+        )
 
 
 if __name__ == "__main__":

@@ -21,7 +21,7 @@ class LegalArticleChunker:
     def chunk_document(self, document: LegalDocument) -> list[LegalChunk]:
         matches = list(ARTICLE_PATTERN.finditer(document.text))
         if not matches:
-            return self._fallback_chunks(document)
+            return self._ensure_unique_chunk_ids(self._fallback_chunks(document))
 
         chunks: list[LegalChunk] = []
         for index, match in enumerate(matches):
@@ -38,7 +38,7 @@ class LegalArticleChunker:
             )
             chunks.append(article_chunk)
             chunks.extend(self._build_clause_chunks(document, article_text, article_number))
-        return chunks
+        return self._ensure_unique_chunk_ids(chunks)
 
     def _build_clause_chunks(
         self,
@@ -126,3 +126,15 @@ class LegalArticleChunker:
                 "language": document.language,
             },
         )
+
+    def _ensure_unique_chunk_ids(self, chunks: list[LegalChunk]) -> list[LegalChunk]:
+        seen: dict[str, int] = {}
+        for chunk in chunks:
+            base_chunk_id = chunk.chunk_id
+            rank = seen.get(base_chunk_id, 0) + 1
+            seen[base_chunk_id] = rank
+            if rank == 1:
+                continue
+            chunk.chunk_id = f"{base_chunk_id}:dup-{rank}"
+            chunk.metadata = {**chunk.metadata, "duplicate_rank": rank}
+        return chunks

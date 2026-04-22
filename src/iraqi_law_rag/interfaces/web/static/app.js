@@ -106,7 +106,14 @@ function formatMultiline(value) {
 }
 
 function safeUrl(url) {
-  return /^https?:\/\//i.test(url || "") ? url : "";
+  const value = String(url || "").trim();
+  if (/^https?:\/\//i.test(value)) {
+    return value;
+  }
+  if (/^\/(?!\/)/.test(value)) {
+    return value;
+  }
+  return "";
 }
 
 function formatDate(value) {
@@ -601,8 +608,10 @@ function renderDocuments() {
 
   elements.documentsList.className = "documents-grid";
   elements.documentsList.innerHTML = filtered
-    .map(
-      (document) => `
+    .map((document) => {
+      const assetUrl = safeUrl(document.asset_url);
+      const sourceUrl = safeUrl(document.source_url);
+      return `
         <article class="document-card">
           <span class="meta-badge">${escapeHtml(categoryLabel(document.category))}</span>
           <h4>${escapeHtml(document.title)}</h4>
@@ -614,15 +623,20 @@ function renderDocuments() {
           </div>
           <div class="document-actions">
             ${
-              safeUrl(document.source_url)
-                ? `<a class="ghost-button source-link" href="${escapeHtml(document.source_url)}" target="_blank" rel="noreferrer">فتح المصدر</a>`
+              assetUrl
+                ? `<a class="ghost-button source-link" href="${escapeHtml(assetUrl)}" target="_blank" rel="noreferrer">فتح القانون</a>`
+                : ""
+            }
+            ${
+              sourceUrl && sourceUrl !== assetUrl
+                ? `<a class="ghost-button source-link" href="${escapeHtml(sourceUrl)}" target="_blank" rel="noreferrer">المصدر النصي</a>`
                 : ""
             }
             <button type="button" class="danger-button" data-delete-document="${escapeHtml(document.document_id)}">حذف</button>
           </div>
         </article>
-      `,
-    )
+      `;
+    })
     .join("");
 }
 

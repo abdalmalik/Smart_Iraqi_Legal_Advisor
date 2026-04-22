@@ -164,14 +164,33 @@ def create_app():
             limit=limit,
             offset=offset,
         )
-        return {"documents": [_serialize_document(document) for document in documents]}
+        return {
+            "documents": [
+                _serialize_document(document, project_root=app.state.container.settings.project_root)
+                for document in documents
+            ]
+        }
 
     @app.get("/api/v1/documents/{document_id}")
     async def get_document(document_id: str):
         document = app.state.container.repository.get_document(document_id)
         if document is None:
             raise HTTPException(status_code=404, detail="Document not found")
-        return _serialize_document(document)
+        return _serialize_document(document, project_root=app.state.container.settings.project_root)
+
+    @app.get("/api/v1/documents/{document_id}/asset")
+    async def get_document_asset(document_id: str):
+        document = app.state.container.repository.get_document(document_id)
+        if document is None:
+            raise HTTPException(status_code=404, detail="Document not found")
+        asset_path = _resolve_document_asset_path(
+            document=document,
+            project_root=app.state.container.settings.project_root,
+        )
+        if asset_path is None or not asset_path.is_file():
+            raise HTTPException(status_code=404, detail="Document asset not found")
+        asset_name = str(document.metadata.get("asset_name") or asset_path.name)
+        return FileResponse(asset_path, filename=asset_name, media_type="application/pdf")
 
     @app.post("/api/v1/documents")
     async def create_document(payload: CreateDocumentRequestModel):
@@ -179,7 +198,14 @@ def create_app():
         report = app.state.container.ingestion_service.ingest_documents([document])
         stored_document = app.state.container.repository.get_document(document.document_id)
         return {
-            "document": _serialize_document(stored_document) if stored_document else None,
+            "document": (
+                _serialize_document(
+                    stored_document,
+                    project_root=app.state.container.settings.project_root,
+                )
+                if stored_document
+                else None
+            ),
             "report": {
                 "job_id": report.job_id,
                 "ingested_documents": report.ingested_documents,
@@ -311,9 +337,13 @@ def _serialize_query_result(result) -> dict:
     }
 
 
-def _serialize_document(document: LegalDocument | None) -> dict | None:
+def _serialize_document(
+    document: LegalDocument | None,
+    project_root: Path | None = None,
+) -> dict | None:
     if document is None:
         return None
+    asset_url = _build_document_asset_url(document, project_root) if project_root else None
     return {
         "document_id": document.document_id,
         "source_id": document.source_id,
@@ -329,11 +359,42 @@ def _serialize_document(document: LegalDocument | None) -> dict | None:
         "language": document.language,
         "article_count": document.article_count,
         "status": document.status,
+        "asset_url": asset_url,
+        "asset_name": document.metadata.get("asset_name"),
         "metadata": document.metadata,
         "created_at": document.created_at,
         "updated_at": document.updated_at,
         "last_indexed_at": document.last_indexed_at,
     }
+
+
+def _build_document_asset_url(
+    document: LegalDocument,
+    project_root: Path | None,
+) -> str | None:
+    if project_root is None:
+        return None
+    asset_path = _resolve_document_asset_path(document=document, project_root=project_root)
+    if asset_path is None or not asset_path.is_file():
+        return None
+    return f"/api/v1/documents/{document.document_id}/asset"
+
+
+def _resolve_document_asset_path(
+    document: LegalDocument,
+    project_root: Path,
+) -> Path | None:
+    raw_relative_path = document.metadata.get("asset_relative_path")
+    if not isinstance(raw_relative_path, str) or not raw_relative_path.strip():
+        return None
+
+    resolved_project_root = project_root.resolve()
+    candidate = (resolved_project_root / raw_relative_path).resolve()
+    try:
+        candidate.relative_to(resolved_project_root)
+    except ValueError:
+        return None
+    return candidate
 
 
 def _serialize_consultation(consultation: Consultation) -> dict:

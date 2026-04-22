@@ -617,7 +617,7 @@ class GroundedAnswerGenerator:
 
         selected: list[RetrievalHit] = []
         seen_articles: set[str] = set()
-        ranked = sorted(hits, key=lambda hit: (self._source_priority(hit), hit.score), reverse=True)
+        ranked = sorted(hits, key=lambda hit: self._evidence_sort_key(hit, parsed_query), reverse=True)
         for hit in ranked:
             article_key = hit.chunk.article_number or hit.chunk.chunk_id
             if article_key in seen_articles:
@@ -627,3 +627,21 @@ class GroundedAnswerGenerator:
             if len(selected) == 3:
                 break
         return selected
+
+    def _evidence_sort_key(
+        self,
+        hit: RetrievalHit,
+        parsed_query: ParsedLegalQuery,
+    ) -> tuple[int, int, float, int]:
+        title_match = (
+            1
+            if parsed_query.explicit_title and parsed_query.explicit_title in hit.chunk.title
+            else 0
+        )
+        article_match = (
+            1
+            if parsed_query.detected_article_number
+            and hit.chunk.article_number == parsed_query.detected_article_number
+            else 0
+        )
+        return (title_match, article_match, hit.score, self._source_priority(hit))

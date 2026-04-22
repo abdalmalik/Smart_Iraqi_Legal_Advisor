@@ -33,6 +33,7 @@ pip-wheel-metadata/
 storage/
 test-results/
 reference/
+data/library_assets/
 playwright-*.png
 
 node_modules/

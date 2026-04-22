@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>المستشار القانوني العراقي الذكي</title>
+    <link rel="stylesheet" href="/static/app.css" />
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="topbar">
+        <div class="brand-block">
+          <div class="brand-mark">IQ</div>
+          <div>
+            <p class="eyebrow">Iraqi Smart Legal Advisor</p>
+            <h1>المستشار القانوني العراقي الذكي</h1>
+            <p class="subtle">
+              منصة عربية موحدة لإدارة الاستشارات القانونية، البحث في النصوص العراقية، وتنظيم المكتبة
+              التشريعية ضمن واجهة مريحة وواضحة وسهلة الاستخدام.
+            </p>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <nav class="nav-pills" id="nav-tabs">
+            <button type="button" class="nav-pill is-active" data-view="dashboard">لوحة التحكم</button>
+            <button type="button" class="nav-pill" data-view="consultations">الاستشارات</button>
+            <button type="button" class="nav-pill" data-view="documents">الوثائق</button>
+          </nav>
+          <p class="topbar-note">الواجهة مرتبة حسب أولويات العمل اليومية: المتابعة، الاستشارة، ثم إدارة المعرفة القانونية ضمن مسار واضح ومباشر.</p>
+        </div>
+      </header>
+
+      <div id="status-banner" class="status-banner hidden"></div>
+
+      <main class="workspace">
+        <section id="view-dashboard" class="view is-active">
+          <div class="dashboard-overview">
+            <article class="hero-card highlight dashboard-hero">
+              <div class="hero-copy">
+                <p class="eyebrow">Legal Operations Hub</p>
+                <h2>لوحة قيادة أوضح لمتابعة الجلسات والمكتبة القانونية من مكان واحد</h2>
+                <p>
+                  تم إعادة تنظيم الواجهة بحيث يظهر المهم أولاً: الجاهزية العامة، آخر الجلسات، حالة
+                  المكتبة، ثم الانتقال السريع إلى المهمة التالية دون تشتيت أو ازدحام بصري.
+                </p>
+              </div>
+
+              <div class="hero-actions">
+                <button type="button" class="primary-button" id="hero-start-chat">ابدأ استشارة</button>
+                <button type="button" class="ghost-button" id="hero-open-docs">إدارة الوثائق</button>
+                <button type="button" class="ghost-button" id="hero-open-consultations">عرض الجلسات</button>
+              </div>
+
+              <div class="hero-highlights">
+                <span class="overview-pill">جلسات محفوظة مع سجل رسائل وأدلة</span>
+                <span class="overview-pill">مكتبة قانونية قابلة للتوسعة</span>
+                <span class="overview-pill">تحليل قانوني منظم ومدعوم بالمصادر</span>
+              </div>
+            </article>
+
+            <article class="hero-card dashboard-focus">
+              <p class="eyebrow">Operational Rhythm</p>
+              <h3>المسار المقترح للاستخدام</h3>
+              <div class="focus-steps">
+                <article class="focus-step">
+                  <span>1</span>
+                  <div>
+                    <strong>راجع المؤشرات أولاً</strong>
+                    <p>تابع عدد الوثائق والجلسات والرسائل لمعرفة جاهزية المنصة قبل بدء العمل.</p>
+                  </div>
+                </article>
+                <article class="focus-step">
+                  <span>2</span>
+                  <div>
+                    <strong>أدخل أو حدّث المحتوى القانوني</strong>
+                    <p>أضف النصوص التشريعية أو راجع المكتبة لضمان أن الإجابات تعتمد على مصدر مفهرس.</p>
+                  </div>
+                </article>
+                <article class="focus-step">
+                  <span>3</span>
+                  <div>
+                    <strong>ابدأ الاستشارة من قسمها المخصص</strong>
+                    <p>الجلسات الجديدة والرسائل والأدلة أصبحت الآن محصورة داخل مساحة الاستشارات فقط.</p>
+                  </div>
+                </article>
+              </div>
+            </article>
+          </div>
+
+          <section class="stats-grid">
+            <article class="stat-card">
+              <span>إجمالي الوثائق</span>
+              <strong id="stat-documents">0</strong>
+              <small>عدد الوثائق المفهرسة داخل المكتبة القانونية</small>
+            </article>
+            <article class="stat-card">
+              <span>جلسات الاستشارة</span>
+              <strong id="stat-consultations">0</strong>
+              <small>الملفات المحفوظة والقابلة للرجوع</small>
+            </article>
+            <article class="stat-card">
+              <span>الرسائل</span>
+              <strong id="stat-messages">0</strong>
+              <small>إجمالي التفاعل النصي داخل الجلسات</small>
+            </article>
+            <article class="stat-card">
+              <span>المقاطع المفهرسة</span>
+              <strong id="stat-chunks">0</strong>
+              <small>وحدات الاسترجاع القانونية الجاهزة للبحث</small>
+            </article>
+            <article class="stat-card">
+              <span>التصنيفات</span>
+              <strong id="stat-categories">0</strong>
+              <small>تنوع المحتوى بين دستور وقوانين وقرارات وغيرها</small>
+            </article>
+            <article class="stat-card">
+              <span>عمليات الإدخال</span>
+              <strong id="stat-jobs">0</strong>
+              <small>سجل العمليات التي بنت المكتبة الحالية</small>
+            </article>
+          </section>
+
+          <section class="dashboard-grid refined">
+            <article class="panel-card wide dashboard-primary">
+              <div class="panel-head">
+                <div>
+                  <p class="eyebrow">Recent Consultations</p>
+                  <h3>آخر الجلسات النشطة</h3>
+                  <p class="subtle compact">انتقل مباشرة إلى آخر الملفات التي تم العمل عليها دون الحاجة للبحث اليدوي.</p>
+                </div>
+                <button type="button" class="ghost-button small" id="refresh-dashboard">تحديث البيانات</button>
+              </div>
+              <div id="dashboard-consultations" class="stack-list empty-state">لا توجد جلسات بعد.</div>
+            </article>
+
+            <article class="panel-card dashboard-support">
+              <div class="panel-head">
+                <div>
+                  <p class="eyebrow">Library Coverage</p>
+                  <h3>توزيع المكتبة القانونية</h3>
+                  <p class="subtle compact">يعرض هذا الجزء أنواع المحتوى الأكثر حضوراً داخل قاعدة المعرفة.</p>
+                </div>
+              </div>
+              <div id="dashboard-categories" class="category-bars empty-state">لا توجد بيانات تصنيف متاحة بعد.</div>
+            </article>
+
+            <article class="panel-card wide">
+              <div class="panel-head">
+                <div>
+                  <p class="eyebrow">Ingestion Log</p>
+                  <h3>سجل الإدخال والفهرسة</h3>
+                  <p class="subtle compact">مرجع تشغيلي يوضح آخر العمليات التي بنت أو حدثت محتوى المكتبة.</p>
+                </div>
+              </div>
+              <div id="dashboard-jobs" class="job-list empty-state">لم يتم تنفيذ أي عملية إدخال بعد.</div>
+            </article>
+
+            <article class="panel-card dashboard-actions">
+              <div class="panel-head">
+                <div>
+                  <p class="eyebrow">Quick Access</p>
+                  <h3>انتقال سريع</h3>
+                  <p class="subtle compact">اختر المهمة التالية مباشرة من هنا.</p>
+                </div>
+              </div>
+
+              <div class="action-stack">
+                <button type="button" class="action-tile" data-jump-view="consultations">
+                  <strong>الاستشارات</strong>
+                  <span>إدارة الجلسات وبدء حوار قانوني جديد</span>
+                </button>
+                <button type="button" class="action-tile" data-jump-view="documents">
+                  <strong>الوثائق</strong>
+                  <span>إضافة وثيقة، مراجعة المكتبة، أو حذف عنصر غير مطلوب</span>
+                </button>
+              </div>
+            </article>
+          </section>
+        </section>
+
+        <section id="view-consultations" class="view">
+          <div class="consultation-shell">
+            <section class="panel-card consultation-command-bar">
+              <div class="command-copy">
+                <p class="eyebrow">Consultations Workspace</p>
+                <h2>مساحة الاستشارات القانونية</h2>
+                <p class="subtle">
+                  هذه هي المساحة الأساسية للحوار مع العميل. إنشاء الجلسة الجديدة، إدارة السجل، متابعة
+                  الرسائل، ومراجعة الأدلة أصبحت كلها هنا فقط بشكل واضح ومنظم.
+                </p>
+              </div>
+              <div class="command-actions">
+                <button type="button" class="primary-button" id="new-consultation-button">جلسة جديدة</button>
+                <button type="button" class="ghost-button" id="refresh-consultations">تحديث الجلسات</button>
+              </div>
+            </section>
+
+            <section class="consultation-summary-grid">
+              <article class="summary-metric">
+                <span>الجلسات المحفوظة</span>
+                <strong id="consultation-total-sessions">0</strong>
+                <small>إجمالي الملفات الموجودة في هذا القسم</small>
+              </article>
+              <article class="summary-metric">
+                <span>رسائل الجلسة الحالية</span>
+                <strong id="consultation-current-messages">0</strong>
+                <small>يُحدّث تلقائياً عند تغيير الجلسة</small>
+              </article>
+              <article class="summary-metric">
+                <span>حالة الجلسة</span>
+                <strong id="consultation-current-status">جاهزة</strong>
+                <small>تلخص وضع الملف المفتوح حالياً</small>
+              </article>
+              <article class="summary-metric">
+                <span>آخر تحديث</span>
+                <strong id="consultation-last-update">غير محدد</strong>
+                <small>آخر وقت تم فيه تعديل الجلسة المفتوحة</small>
+              </article>
+            </section>
+
+            <div class="consultation-layout">
+              <aside class="panel-card consultations-sidebar">
+                <div class="panel-head">
+                  <div>
+                    <p class="eyebrow">Sessions</p>
+                    <h3>قائمة الجلسات</h3>
+                    <p class="subtle compact">اختر جلسة محفوظة أو أنشئ جلسة جديدة من الشريط العلوي لهذا القسم.</p>
+                  </div>
+                  <span class="meta-badge" id="consultation-list-count">0 جلسة</span>
+                </div>
+
+                <div class="sidebar-tools">
+                  <input id="consultation-filter-input" placeholder="ابحث في أسماء الجلسات..." />
+                </div>
+
+                <div id="consultation-list" class="consultation-list empty-state">لا توجد جلسات محفوظة.</div>
+              </aside>
+
+              <section class="panel-card consultation-main">
+                <div class="consultation-main-head">
+                  <div>
+                    <p class="eyebrow">Active Session</p>
+                    <h3 id="consultation-title">اختر جلسة أو أنشئ جلسة جديدة</h3>
+                    <p class="subtle" id="consultation-meta">
+                      ستظهر هنا الرسائل القانونية وسجل الإجابات المدعومة بالأدلة القانونية.
+                    </p>
+                  </div>
+                  <div class="session-state">
+                    <span class="status-pill neutral" id="consultation-status-badge">بانتظار التحديد</span>
+                  </div>
+                </div>
+
+                <div class="consultation-helper">
+                  <p class="helper-title">صيغ مقترحة للبدء</p>
+                  <div class="inline-prompt-list">
+                    <button
+                      type="button"
+                      class="prompt-chip"
+                      data-quick-question="ما الذي تقرره المادة 14 من الدستور العراقي؟"
+                    >
+                      المادة 14 من الدستور
+                    </button>
+                    <button
+                      type="button"
+                      class="prompt-chip"
+                      data-quick-question="من الجهة المختصة بتشريع القوانين الاتحادية في العراق؟"
+                    >
+                      السلطة التشريعية
+                    </button>
+                    <button
+                      type="button"
+                      class="prompt-chip"
+                      data-quick-question="إذا أطلق شخص النار بقصد القتل فأصاب جثة، فما التكييف القانوني؟"
+                    >
+                      الجريمة المستحيلة
+                    </button>
+                    <button
+                      type="button"
+                      class="prompt-chip"
+                      data-quick-question="هل يجوز سن قانون يتعارض مع الدستور العراقي؟"
+                    >
+                      سمو الدستور
+                    </button>
+                  </div>
+                </div>
+
+                <div class="conversation-stage">
+                  <div id="conversation" class="conversation empty-state">لم يتم تحميل رسائل بعد.</div>
+                </div>
+
+                <form id="chat-form" class="chat-composer">
+                  <label class="composer-label" for="question-input">اكتب سؤالك القانوني بصياغة واضحة</label>
+                  <textarea
+                    id="question-input"
+                    rows="3"
+                    placeholder="اكتب سؤالك القانوني بالعربية، وسيتم تحليل السؤال مع استرجاع السند القانوني المناسب."
+                  ></textarea>
+                  <div class="composer-actions">
+                    <p class="subtle compact">
+                      كل إجابة تعرض الخلاصة القانونية مع الأدلة والمقاطع المسترجعة والتحذيرات عند الحاجة.
+                    </p>
+                    <button type="submit" class="primary-button" id="send-question-button">إرسال السؤال</button>
+                  </div>
+                </form>
+              </section>
+
+              <aside class="panel-card evidence-sidebar">
+                <div class="panel-head align-start">
+                  <div>
+                    <p class="eyebrow">Evidence & Retrieval</p>
+                    <h3>ملف الأدلة</h3>
+                    <p class="subtle compact">
+                      يبقى الملخص القانوني والمصادر والمقاطع المسترجعة في جانب مستقل حتى تكون القراءة أكثر
+                      تركيزاً وسهولة.
+                    </p>
+                  </div>
+                </div>
+
+                <div id="answer-summary" class="summary-card empty-state">لم يتم تنفيذ استعلام قانوني في هذه الجلسة بعد.</div>
+
+                <div class="subpanel">
+                  <h4>المصادر المعتمدة</h4>
+                  <div id="evidence-list" class="evidence-list empty-state">ستظهر الاقتباسات هنا.</div>
+                </div>
+
+                <div class="subpanel">
+                  <h4>المقاطع المسترجعة</h4>
+                  <div id="retrieved-chunks" class="chunk-list empty-state">ستظهر المقاطع القانونية هنا.</div>
+                </div>
+              </aside>
+            </div>
+          </div>
+        </section>
+
+        <section id="view-documents" class="view">
+          <div class="documents-layout">
+            <section class="panel-card document-form-panel">
+              <div class="panel-head">
+                <div>
+                  <p class="eyebrow">Library Control</p>
+                  <h3>إضافة وثيقة قانونية</h3>
+                </div>
+              </div>
+
+              <form id="document-form" class="document-form">
+                <label>
+                  <span>معرّف المصدر</span>
+                  <input id="doc-source-id" required placeholder="iraq-labor-law-2015" />
+                </label>
+                <label>
+                  <span>العنوان</span>
+                  <input id="doc-title" required placeholder="قانون العمل العراقي رقم 37 لسنة 2015" />
+                </label>
+                <label>
+                  <span>التصنيف</span>
+                  <select id="doc-category">
+                    <option value="constitution">دستور</option>
+                    <option value="statute" selected>قانون</option>
+                    <option value="regulation">تعليمات أو نظام</option>
+                    <option value="judgment">قرار قضائي</option>
+                    <option value="commentary">شرح قانوني</option>
+                    <option value="other">أخرى</option>
+                  </select>
+                </label>
+                <label>
+                  <span>الجهة المصدرة</span>
+                  <input id="doc-authority" placeholder="مجلس النواب العراقي" />
+                </label>
+                <label>
+                  <span>تاريخ النشر</span>
+                  <input id="doc-publication-date" type="date" />
+                </label>
+                <label>
+                  <span>رابط المصدر</span>
+                  <input id="doc-source-url" placeholder="https://example.gov.iq/law.pdf" />
+                </label>
+                <label>
+                  <span>ملخص موجز</span>
+                  <textarea
+                    id="doc-summary"
+                    rows="3"
+                    placeholder="وصف موجز يساعد في لوحة الوثائق ونتائج البحث."
+                  ></textarea>
+                </label>
+                <label>
+                  <span>النص القانوني</span>
+                  <textarea
+                    id="doc-text"
+                    rows="12"
+                    required
+                    placeholder="ألصق هنا النص القانوني الكامل أو المواد المراد فهرستها."
+                  ></textarea>
+                </label>
+                <button type="submit" class="primary-button">إضافة الوثيقة إلى المكتبة</button>
+              </form>
+            </section>
+
+            <section class="panel-card documents-panel">
+              <div class="panel-head">
+                <div>
+                  <p class="eyebrow">Legal Library</p>
+                  <h3>المكتبة القانونية</h3>
+                </div>
+                <button type="button" class="ghost-button small" id="refresh-documents">تحديث</button>
+              </div>
+
+              <div class="filter-row">
+                <input id="document-filter-input" placeholder="ابحث في عنوان الوثيقة أو الملخص..." />
+                <select id="document-category-filter">
+                  <option value="">كل التصنيفات</option>
+                </select>
+              </div>
+
+              <div id="documents-list" class="documents-grid empty-state">لا توجد وثائق مفهرسة بعد.</div>
+            </section>
+          </div>
+        </section>
+
+      </main>
+    </div>
+
+    <script src="/static/app.js" defer></script>
+  </body>
+</html>
